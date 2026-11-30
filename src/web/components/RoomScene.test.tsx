@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { existsSync } from "node:fs";
 import { RoomScene, SPRITE_HAS_EQUIP } from "./RoomScene";
 import { DEFAULT_AVATAR } from "../../shared/avatar";
 import { SPORTS } from "../../shared/sports";
@@ -177,5 +178,12 @@ describe("RoomScene", () => {
     ];
     const h = renderToStaticMarkup(<RoomScene sport="gym" lit avatar={DEFAULT_AVATAR} variant="detail" placements={placements} theme="xmas" />);
     for (const p of placements) expect(h).toContain(`data-slot="${p.slot}"`);
+  });
+  it("xmas_theme_pictures_exist_in_full_and_small_sizes", () => {
+    for (const name of ["wreath", "garland", "fireplace", "gifts", "snowman", "rug", "paper", "paper-night"])
+      for (const dir of ["public/furniture", "public/furniture/sm"]) expect(existsSync(`${dir}/xmas-${name}.webp`), `${dir}/xmas-${name}`).toBe(true);
+    // 작은 방 칸은 sm 그림, 방 상세는 원본
+    expect(renderToStaticMarkup(<RoomScene sport="gym" lit avatar={DEFAULT_AVATAR} theme="xmas" />)).toContain("/furniture/sm/xmas-fireplace.webp");
+    expect(renderToStaticMarkup(<RoomScene sport="gym" lit avatar={DEFAULT_AVATAR} variant="detail" theme="xmas" />)).toContain("/furniture/xmas-fireplace.webp");
   });
 });

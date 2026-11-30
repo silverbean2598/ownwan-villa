@@ -1,7 +1,7 @@
 import type { FurnitureRes } from "../furniture";
 import { depthScale, standPoint, type Variant } from "../furniture/layout";
 import type { Geom } from "./Box";
-import { Fireplace, Garland, Gifts, Snowman, Wreath, XmasGlow, XmasRug, decorPoint, wreathSpot, xmasLayout } from "./xmas";
+import { Fireplace, Garland, Gifts, Snowman, Wreath, XMAS_W as W, XmasGlow, XmasRug, decorPoint, wreathSpot, xmasLayout } from "./xmas";
 
 type Props = {
   /** back: 러그 · 가랜드 · 리스 · 벽난로(캐릭터 뒤) / front: 선물 · 눈사람(캐릭터 앞) / glow: 밤 불빛 */
@@ -17,11 +17,8 @@ type Props = {
   dim: string;
 };
 
-/** 가구 좌표의 장식 폭(배치 계산용) */
-const W = { fireplace: 34, gifts: 26, snowman: 18 };
-
 /** 크리스마스 테마 장식 한 층. RoomScene 이 back → (캐릭터) → front 순서로 그린다 */
-export function XmasDecor({ layer, g, u, variant, penthouse, lit, sw, dim }: Props) {
+export function XmasDecor({ layer, g, u, variant, penthouse, lit, sw, res, dim }: Props) {
   const L = xmasLayout(penthouse);
   const bw = g.bx1 - g.bx0;
   const fireX = g.bx0 + bw * L.fireA;
@@ -40,8 +37,8 @@ export function XmasDecor({ layer, g, u, variant, penthouse, lit, sw, dim }: Pro
   const sp = decorPoint(g, L.snowman, W.snowman, snowS, margin);
   // 선물 · 눈사람: 캐릭터보다 뒤(펜트하우스 소파 옆 선물)는 back 층에, 앞은 front 층에
   const pieces = [
-    { y: gp.y, node: <g key="gifts" transform={`translate(${gp.x} ${gp.y}) scale(${giftS})`}><Gifts /></g> },
-    { y: sp.y, node: <g key="snowman" transform={`translate(${sp.x} ${sp.y}) scale(${snowS})`}><Snowman /></g> },
+    { y: gp.y, node: <g key="gifts" transform={`translate(${gp.x} ${gp.y}) scale(${giftS})`}><Gifts res={res} /></g> },
+    { y: sp.y, node: <g key="snowman" transform={`translate(${sp.x} ${sp.y}) scale(${snowS})`}><Snowman res={res} /></g> },
   ].sort((a, b) => a.y - b.y);
 
   if (layer === "back") {
@@ -49,11 +46,11 @@ export function XmasDecor({ layer, g, u, variant, penthouse, lit, sw, dim }: Pro
     const w = wreathSpot(g, penthouse);
     return (
       <g data-part="xmas-back" filter={filter}>
-        <XmasRug cx={stand.x} cy={stand.y - 1.5 * ks} rx={(variant === "detail" ? 30 : 24) * ks} />
-        <Garland g={g} u={u} />
-        <Wreath cx={w.cx} cy={w.cy} r={w.r} />
+        <XmasRug cx={stand.x} cy={stand.y - 1.5 * ks} rx={(variant === "detail" ? 30 : 24) * ks} res={res} />
+        <Garland g={g} u={u} res={res} />
+        <Wreath cx={w.cx} cy={w.cy} r={w.r} res={res} />
         <g transform={`translate(${fireX} ${g.by1 + sw * 0.2}) scale(${fireS})`}>
-          <Fireplace />
+          <Fireplace res={res} />
         </g>
         {pieces.filter((p) => p.y <= stand.y).map((p) => p.node)}
       </g>
