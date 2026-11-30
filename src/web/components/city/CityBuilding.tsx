@@ -4,6 +4,7 @@ import { INK, shade } from "../ink";
 import { dims, hash, shapeOf, wallColor, type WindowState } from "./layout";
 import { kindLabel } from "../../../shared/villa";
 import { NIGHT, Planter, Bush } from "./CityProps";
+import { Art } from "../art";
 
 const ln = { stroke: INK, strokeWidth: 1.5, strokeLinejoin: "round" as const };
 const GOLD = "#E8B84A";
@@ -17,53 +18,38 @@ export const shortName = (s: string, max = 8) => (Array.from(s).length > max ? `
 export const buildingLabel = (v: CityVilla, mine: boolean) =>
   `${mine ? `우리 ${kindLabel(v.kind)}, ` : ""}${v.name}${v.kind === "apartment" ? ", 타워팰리스" : ""}, 오늘 불 켜진 방 ${v.litCount}개${v.trophy ? `, 지난주 집값 ${v.trophy}위` : ""}${v.battleWin ? ", 대결 승리" : ""}${v.recruit ? ", 입주자 모집 중" : ""}`;
 
-const CUPS = {
-  1: { fill: GOLD, dark: "#C9952A", hi: "#FCE59A" },
-  2: { fill: "#CBD3DE", dark: "#8E9AAB", hi: "#F1F4F8" },
-  3: { fill: "#E2A472", dark: "#A9683A", hi: "#F6D2B2" },
-} as const;
+const CUP_ART = { 1: "trophy-gold", 2: "trophy-silver", 3: "trophy-bronze" } as const;
+const CUP_HI = { 1: "#FCE59A", 2: "#F1F4F8", 3: "#F6D2B2" } as const;
 
-/** 리그 트로피: 지붕 왼쪽 모서리에 올린 큰 컵 (금 · 은 · 동) + 번쩍임. (x, y) = 받침 아래 가운데 */
+/** 리그 트로피: 지붕 왼쪽 모서리에 올린 큰 컵 (금 · 은 · 동 그림) + 순위 숫자 + 번쩍임. (x, y) = 받침 아래 가운데 */
 export function RoofTrophy({ x, y, rank }: { x: number; y: number; rank: 1 | 2 | 3 }) {
-  const m = CUPS[rank];
   return (
     <g className="cb-trophy" data-trophy={rank} transform={`translate(${x} ${y})`} aria-hidden="true">
-      <circle cx="0" cy="-17" r="15" fill={m.hi} opacity=".22" />
-      <path d="M-7 -26 C-14 -26 -14 -16 -6 -15 M7 -26 C14 -26 14 -16 6 -15" fill="none" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
-      <path d="M-9 -28 H9 Q9 -14 1.6 -11.5 V-7 H-1.6 V-11.5 Q-9 -14 -9 -28 Z" fill={m.fill} stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />
-      <path d="M-5.5 -25 Q-5.5 -17 -1.5 -14" fill="none" stroke={m.hi} strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="-6.5" y="-7" width="13" height="3" rx="1" fill={m.dark} stroke={INK} strokeWidth="1" />
-      <rect x="-8" y="-4" width="16" height="4.5" rx="1.2" fill="#7A5236" stroke={INK} strokeWidth="1" />
-      <text x="0" y="-17" textAnchor="middle" fontSize="8" fontWeight="900" fill="#5B3B12">{rank}</text>
-      <path className="cb-glint" d="M12 -30 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z" fill="#FFF6D6" />
+      <circle cx="0" cy="-15" r="15" fill={CUP_HI[rank]} opacity=".22" />
+      <Art name={CUP_ART[rank]} y={0.5} w={23} res="sm" />
+      <text x="0" y="-13.2" textAnchor="middle" fontSize="8" fontWeight="900" fill="#5B3B12">{rank}</text>
+      <path className="cb-glint" d="M12 -28 l1.2 3 3 1.2 -3 1.2 -1.2 3 -1.2 -3 -3 -1.2 3 -1.2 Z" fill="#FFF6D6" />
     </g>
   );
 }
 
-/** 1:1 대결 승리 배지: 건물 앞면 오른쪽 위에 단 리본 메달. (x, y) = 메달 가운데 */
+/** 1:1 대결 승리 배지: 건물 앞면 오른쪽 위에 단 리본 메달 그림 + "승". (x, y) = 메달 가운데 */
 export function BattleMedal({ x, y }: { x: number; y: number }) {
   return (
     <g className="cb-medal" transform={`translate(${x} ${y})`} aria-hidden="true">
-      <path d="M-6 4 L-9 17 L-5 14.5 L-2 18 L0 6 Z" fill="#E5383B" stroke={INK} strokeWidth="1" strokeLinejoin="round" />
-      <path d="M6 4 L9 17 L5 14.5 L2 18 L0 6 Z" fill="#C42B2E" stroke={INK} strokeWidth="1" strokeLinejoin="round" />
-      <circle r="10" fill="#FF7A59" stroke={INK} strokeWidth="1.3" />
-      <circle r="7" fill="#FFE08A" stroke="#C2512F" strokeWidth="1" />
+      <Art name="city-medal" anchor="top" y={-10.1} w={20} res="sm" />
       <text x="0" y="3.4" textAnchor="middle" fontSize="9" fontWeight="900" fill="#8A2E14">승</text>
     </g>
   );
 }
 
-const FLAG = "#FF7A59";
-
-/** 빈방 모집 깃발: 지붕 오른쪽 모서리에 세운 깃대 + "모집 중" 깃발. (x, y) = 깃대 아래 끝 */
+/** 빈방 모집 깃발: 지붕 오른쪽 모서리에 세운 깃대 + "모집 중" 깃발 그림. (x, y) = 깃대 아래 끝 */
 export function RecruitFlag({ x, y }: { x: number; y: number }) {
   return (
     <g className="cb-flag" transform={`translate(${x} ${y})`} aria-hidden="true">
-      <rect x="-1.4" y="-40" width="2.8" height="40" rx="1.2" fill="#E9E7F2" stroke={INK} strokeWidth="1" />
-      <circle cx="0" cy="-41" r="2.6" fill={GOLD} stroke={INK} strokeWidth="1" />
       <g className="cb-flag-cloth">
-        <path d="M1.4 -38 H44 L38 -29 L44 -20 H1.4 Z" fill={FLAG} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
-        <text x="21" y="-25.6" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#fff">모집 중</text>
+        <Art name="city-flag" x={19.4} y={0.5} w={46} res="sm" />
+        <text x="21" y="-22" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff">모집 중</text>
       </g>
     </g>
   );
